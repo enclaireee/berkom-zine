@@ -10,6 +10,30 @@ interface ModulesViewProps {
   onDrillTopic: (topic: TopicId) => void;
 }
 
+function renderInline(text: string): React.ReactNode {
+  const parts = text.split(/(`[^`]+`|\*\*[^*]+\*\*)/g);
+  return parts.map((part, i) => {
+    if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
+      return (
+        <code
+          key={i}
+          className="font-mono text-[0.88em] px-1.5 py-0.5 rounded bg-[var(--zine-surface-tint)] text-[var(--zine-ink)] font-medium"
+        >
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return (
+        <strong key={i} className="font-bold text-[var(--zine-ink)]">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return <React.Fragment key={i}>{part}</React.Fragment>;
+  });
+}
+
 export function ModulesView({ onDrillTopic }: ModulesViewProps) {
   const [activeId, setActiveId] = useState<TopicId>("loops");
   const activeModule =
@@ -90,18 +114,35 @@ export function ModulesView({ onDrillTopic }: ModulesViewProps) {
             {activeModule.title}
           </h1>
           <p className="text-base text-[var(--zine-ink-muted)] leading-relaxed max-w-[65ch]">
-            {activeModule.summary}
+            {renderInline(activeModule.summary)}
           </p>
+
+          {/* Quick Jump Sub-chapter Links */}
+          <div className="pt-2 flex flex-wrap gap-2">
+            {activeModule.sections.map((sec, idx) => (
+              <a
+                key={idx}
+                href={`#sec-${activeModule.id}-${idx}`}
+                className="text-xs px-3 py-1 rounded-full rule-all text-[var(--zine-ink-muted)] hover:text-[var(--zine-ink)] hover:bg-[var(--zine-surface-tint)] transition"
+              >
+                {sec.heading}
+              </a>
+            ))}
+          </div>
         </header>
 
-        <div className="space-y-10">
+        <div className="space-y-12">
           {activeModule.sections.map((sec, idx) => (
-            <section key={idx} className="space-y-4">
+            <section
+              key={idx}
+              id={`sec-${activeModule.id}-${idx}`}
+              className="space-y-4 scroll-mt-20"
+            >
               <h2 className="font-display text-xl sm:text-2xl font-bold text-[var(--zine-ink)] tracking-[-0.015em]">
                 {sec.heading}
               </h2>
-              <p className="text-[15px] leading-relaxed text-[var(--zine-ink)]/90 max-w-[68ch]">
-                {sec.body}
+              <p className="text-[15px] leading-relaxed text-[var(--zine-ink)]/90 max-w-[68ch] whitespace-pre-line">
+                {renderInline(sec.body)}
               </p>
 
               {sec.code && <CodeBlock code={sec.code} label="Contoh UAS" />}
@@ -122,7 +163,7 @@ export function ModulesView({ onDrillTopic }: ModulesViewProps) {
                   <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[var(--zine-accent)]" />
                   <div>
                     <span className="font-bold mr-1.5">Hati-hati:</span>
-                    {sec.trap}
+                    {renderInline(sec.trap)}
                   </div>
                 </div>
               )}
@@ -145,7 +186,7 @@ export function ModulesView({ onDrillTopic }: ModulesViewProps) {
                   {item.term}
                 </dt>
                 <dd className="sm:col-span-8 text-sm text-[var(--zine-ink)] leading-relaxed">
-                  {item.detail}
+                  {renderInline(item.detail)}
                 </dd>
               </div>
             ))}
