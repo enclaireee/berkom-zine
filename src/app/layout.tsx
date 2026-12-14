@@ -1,15 +1,26 @@
 import type { Metadata } from "next";
-import { Fraunces, Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import {
+  Bricolage_Grotesque,
+  Bodoni_Moda,
+  Manrope,
+  JetBrains_Mono,
+} from "next/font/google";
 import "./globals.css";
 
-const fraunces = Fraunces({
+const bricolage = Bricolage_Grotesque({
   variable: "--font-display",
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
+});
+
+const bodoni = Bodoni_Moda({
+  variable: "--font-serif",
   subsets: ["latin"],
   weight: ["400", "600", "700", "900"],
   style: ["normal", "italic"],
 });
 
-const spaceGrotesk = Space_Grotesk({
+const manrope = Manrope({
   variable: "--font-sans",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
@@ -18,24 +29,22 @@ const spaceGrotesk = Space_Grotesk({
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-mono",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
-  title: "BERKOM ZINE — Endless UAS Drilling & Python Lab",
+  title: "Latihan UAS Berkom",
   description:
-    "Latihan soal UAS Berpikir Komputasional endless bergaya majalah seni abstrak. Lengkap dengan Pyodide Python runner, trace table, dan modul materi.",
+    "Kumpulan latihan soal UAS Berkom lengkap sama pembahasan dan editor Python buat belajar santai.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="id"
-      className={`${fraunces.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${bricolage.variable} ${bodoni.variable} ${manrope.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col selection:bg-[var(--zine-primary)] selection:text-white">
-        {children}
-      </body>
+      <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
 }

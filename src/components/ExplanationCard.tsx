@@ -1,7 +1,13 @@
 "use client";
 
 import React from "react";
-import { CheckCircle2, XCircle, Sparkles, AlertTriangle, ArrowRight } from "lucide-react";
+import {
+  CheckCircle2,
+  XCircle,
+  AlertTriangle,
+  ArrowRight,
+  Table2,
+} from "lucide-react";
 import { QuestionExplanation } from "@/types/quiz";
 
 interface ExplanationCardProps {
@@ -11,6 +17,23 @@ interface ExplanationCardProps {
   onNext: () => void;
 }
 
+function renderInlineCode(text: string): React.ReactNode {
+  const parts = text.split(/(`[^`]+`)/g);
+  return parts.map((part, i) => {
+    if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
+      return (
+        <code
+          key={i}
+          className="font-mono text-[0.9em] px-1.5 py-0.5 rounded bg-[var(--zine-surface-tint)] text-[var(--zine-ink)] font-medium"
+        >
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    return <React.Fragment key={i}>{part}</React.Fragment>;
+  });
+}
+
 export function ExplanationCard({
   isCorrect,
   explanation,
@@ -18,29 +41,36 @@ export function ExplanationCard({
   onNext,
 }: ExplanationCardProps) {
   return (
-    <div
-      className="animate-zine-enter mt-5 rounded-2xl border-2 border-[var(--zine-border)] p-5 space-y-4"
-      style={{
-        backgroundColor: "var(--zine-surface-alt)",
-        boxShadow: "4px 4px 0px var(--zine-border)",
-      }}
-    >
-      {/* Status Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5">
+    <section className="animate-spread mt-8 pt-6 rule-t space-y-5">
+      {/* Status & Next Row */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           {isCorrect ? (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border-2 border-[var(--zine-border)] bg-[#7BF1A8] text-[#0E241C] font-bold text-xs uppercase tracking-wider">
-              <CheckCircle2 className="w-4 h-4" /> Benar Banget!
+            <span
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold"
+              style={{
+                backgroundColor: "var(--zine-ok-tint)",
+                color: "var(--zine-ok)",
+              }}
+            >
+              <CheckCircle2 className="w-3.5 h-3.5" /> Bener!
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border-2 border-[var(--zine-border)] bg-[#FF4DA6] text-white font-bold text-xs uppercase tracking-wider">
-              <XCircle className="w-4 h-4" /> Belum Tepat — Yuk Pelajari!
+            <span
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold"
+              style={{
+                backgroundColor: "var(--zine-err-tint)",
+                color: "var(--zine-err)",
+              }}
+            >
+              <XCircle className="w-3.5 h-3.5" /> Kurang tepat
             </span>
           )}
+
           {!isCorrect && correctLabel && (
-            <span className="text-xs font-mono font-semibold text-[var(--zine-ink)]">
-              Jawaban:{" "}
-              <code className="px-1.5 py-0.5 rounded bg-[var(--zine-surface)] border border-[var(--zine-border)]">
+            <span className="text-xs text-[var(--zine-ink-muted)]">
+              Jawaban tepat:{" "}
+              <code className="font-mono font-semibold text-[var(--zine-ink)] bg-[var(--zine-surface-tint)] px-2 py-0.5 rounded">
                 {correctLabel}
               </code>
             </span>
@@ -50,33 +80,33 @@ export function ExplanationCard({
         <button
           type="button"
           onClick={onNext}
-          className="zine-btn inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl font-bold text-xs cursor-pointer"
-          style={{
-            backgroundColor: "var(--zine-primary)",
-            color: "var(--zine-primary-fg)",
-          }}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--zine-accent)] hover:underline underline-offset-4 cursor-pointer"
         >
-          Soal Berikutnya <ArrowRight className="w-3.5 h-3.5" />
+          Soal selanjutnya <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>
 
-      {/* Main Summary */}
-      <p className="text-sm leading-relaxed text-[var(--zine-ink)]">
-        {explanation.summary}
+      {/* Editorial Explanation Copy */}
+      <p className="text-[15px] leading-relaxed text-[var(--zine-ink)] max-w-[68ch]">
+        {renderInlineCode(explanation.summary)}
       </p>
 
       {/* Step-by-Step Trace Table */}
       {explanation.traceTable && (
-        <div className="rounded-xl border-2 border-[var(--zine-border)] bg-[var(--zine-surface)] overflow-hidden">
-          <div className="px-3.5 py-2 border-b-2 border-[var(--zine-border)] bg-[var(--zine-secondary)] text-[#1a0d16] font-mono text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5" /> Step-by-Step Trace Table
+        <div className="space-y-2">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--zine-ink-muted)]">
+            <Table2 className="w-3.5 h-3.5 text-[var(--zine-accent)]" />
+            <span>Alur nilainya</span>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left font-mono text-xs">
+          <div className="overflow-x-auto rounded-lg rule-all bg-[var(--zine-surface)]">
+            <table className="w-full text-left font-mono text-xs tabular-nums">
               <thead>
-                <tr className="border-b border-[var(--zine-border)]/20 bg-[var(--zine-surface-alt)]/60">
+                <tr className="rule-b bg-[var(--zine-surface-tint)]/60">
                   {explanation.traceTable.headers.map((h, i) => (
-                    <th key={i} className="px-3 py-2 font-bold text-[var(--zine-ink)]">
+                    <th
+                      key={i}
+                      className="px-3.5 py-2.5 font-semibold text-[var(--zine-ink)]"
+                    >
                       {h}
                     </th>
                   ))}
@@ -86,10 +116,13 @@ export function ExplanationCard({
                 {explanation.traceTable.rows.map((row, rIdx) => (
                   <tr
                     key={rIdx}
-                    className="border-b last:border-b-0 border-[var(--zine-border)]/15"
+                    className="border-b last:border-b-0 border-[var(--zine-hairline)]"
                   >
                     {row.map((cell, cIdx) => (
-                      <td key={cIdx} className="px-3 py-1.5 text-[var(--zine-ink)]">
+                      <td
+                        key={cIdx}
+                        className="px-3.5 py-2 text-[var(--zine-ink)]"
+                      >
                         {cell}
                       </td>
                     ))}
@@ -101,14 +134,12 @@ export function ExplanationCard({
         </div>
       )}
 
-      {/* UAS Trap Callout */}
+      {/* UAS Trap Highlight */}
       {explanation.uasTrap && (
-        <div className="rounded-xl border-2 border-[var(--zine-border)] bg-[var(--zine-tertiary)] text-[#1a0d16] px-3.5 py-2.5 text-xs leading-relaxed flex items-start gap-2.5">
-          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+        <div className="rounded-lg bg-[var(--zine-surface-tint)] px-4 py-3 text-xs leading-relaxed text-[var(--zine-ink)] flex items-start gap-2.5 max-w-[68ch]">
+          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[var(--zine-accent)]" />
           <div>
-            <span className="font-bold uppercase tracking-wider mr-1.5">
-              Jebakan UAS:
-            </span>
+            <span className="font-bold mr-1.5">Hati-hati:</span>
             {explanation.uasTrap}
           </div>
         </div>
@@ -116,10 +147,11 @@ export function ExplanationCard({
 
       {/* Key Takeaway */}
       {explanation.keyTakeaway && (
-        <div className="text-xs font-mono text-[var(--zine-ink-muted)] border-l-4 border-[var(--zine-primary)] pl-3">
+        <p className="text-xs text-[var(--zine-ink-muted)] max-w-[68ch]">
+          <span className="font-semibold text-[var(--zine-ink)]">Catatan: </span>
           {explanation.keyTakeaway}
-        </div>
+        </p>
       )}
-    </div>
+    </section>
   );
 }

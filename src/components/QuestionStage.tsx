@@ -5,50 +5,27 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
-  Sparkles,
-  Terminal,
-  Bug,
-  Code2,
-  CheckSquare,
-  ListChecks,
-  HelpCircle,
+  Lightbulb,
   Infinity as InfinityIcon,
 } from "lucide-react";
 import { QuizQuestion, QuestionType } from "@/types/quiz";
-import { TOPIC_LABELS } from "@/data/modules";
 import { CodeBlock } from "@/components/CodeBlock";
 import { FlowchartViewer } from "@/components/FlowchartViewer";
 import { PythonCodeEditor } from "@/components/PythonCodeEditor";
 import { ExplanationCard } from "@/components/ExplanationCard";
 import { PyodideRunResult, PyodideStatus } from "@/hooks/usePyodide";
 
-export const QUESTION_TYPE_META: Record<
-  QuestionType,
-  { label: string; icon: React.ReactNode }
-> = {
-  mcq: { label: "Pilihan Ganda", icon: <ListChecks className="w-3.5 h-3.5" /> },
-  "multi-select": {
-    label: "Pilih Semua Benar",
-    icon: <CheckSquare className="w-3.5 h-3.5" />,
-  },
-  "predict-output": {
-    label: "Tebak Output",
-    icon: <Terminal className="w-3.5 h-3.5" />,
-  },
-  "code-editor": {
-    label: "Code Editor",
-    icon: <Code2 className="w-3.5 h-3.5" />,
-  },
-  "spot-bug": { label: "Spot the Bug", icon: <Bug className="w-3.5 h-3.5" /> },
-  "true-false": {
-    label: "Benar / Salah",
-    icon: <HelpCircle className="w-3.5 h-3.5" />,
-  },
+export const QUESTION_TYPE_LABELS: Record<QuestionType, string> = {
+  mcq: "Pilihan Ganda",
+  "multi-select": "Pilih Semua Benar",
+  "predict-output": "Tebak Output",
+  "code-editor": "Code Editor",
+  "spot-bug": "Spot the Bug",
+  "true-false": "Benar / Salah",
 };
 
 interface QuestionStageProps {
   question: QuizQuestion;
-  questionNumber: number;
   canGoPrev: boolean;
   onPrev: () => void;
   onNext: () => void;
@@ -57,9 +34,25 @@ interface QuestionStageProps {
   onRunPython: (code: string) => Promise<PyodideRunResult>;
 }
 
+function renderInlineCode(text: string): React.ReactNode {
+  const parts = text.split(/(`[^`]+`)/g);
+  return parts.map((part, i) => {
+    if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
+      return (
+        <code
+          key={i}
+          className="font-mono text-[0.86em] px-1.5 py-0.5 rounded bg-[var(--zine-surface-tint)] text-[var(--zine-ink)] font-medium"
+        >
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    return <React.Fragment key={i}>{part}</React.Fragment>;
+  });
+}
+
 export function QuestionStage({
   question,
-  questionNumber,
   canGoPrev,
   onPrev,
   onNext,
@@ -67,7 +60,6 @@ export function QuestionStage({
   pyStatus,
   onRunPython,
 }: QuestionStageProps) {
-  // Per-question interaction states (reset automatically via key={question.id} from parent)
   const [selectedMcq, setSelectedMcq] = useState<string | null>(null);
   const [selectedMulti, setSelectedMulti] = useState<string[]>([]);
   const [textInput, setTextInput] = useState("");
@@ -87,7 +79,6 @@ export function QuestionStage({
     onAnswered(question.id, correct);
   };
 
-  // Submit handlers per type
   const handleMcqClick = (optionId: string) => {
     if (submitted || question.type !== "mcq") return;
     setSelectedMcq(optionId);
@@ -103,7 +94,8 @@ export function QuestionStage({
 
   const handlePredictSubmit = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    if (submitted || question.type !== "predict-output" || !textInput.trim()) return;
+    if (submitted || question.type !== "predict-output" || !textInput.trim())
+      return;
     const cleaned = textInput.trim().replace(/\s+/g, " ");
     const ok = question.expectedOutputs.some(
       (exp) => exp.trim().replace(/\s+/g, " ") === cleaned
@@ -123,7 +115,6 @@ export function QuestionStage({
     finalize(val === question.correctAnswer);
   };
 
-  // Keyboard shortcuts (1-4 for MCQ, Right arrow to Next)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement)?.tagName;
@@ -146,11 +137,11 @@ export function QuestionStage({
     return () => window.removeEventListener("keydown", onKeyDown);
   });
 
-  const typeMeta = QUESTION_TYPE_META[question.type];
-
   const getCorrectLabel = (): string | undefined => {
     if (question.type === "mcq") {
-      const opt = question.options.find((o) => o.id === question.correctOptionId);
+      const opt = question.options.find(
+        (o) => o.id === question.correctOptionId
+      );
       return opt ? `${opt.id.toUpperCase()}. ${opt.label}` : undefined;
     }
     if (question.type === "multi-select") {
@@ -163,7 +154,7 @@ export function QuestionStage({
       return `Baris ${question.bugLineIndex + 1} — ${question.fixSummary}`;
     }
     if (question.type === "true-false") {
-      return question.correctAnswer ? "BENAR (True)" : "SALAH (False)";
+      return question.correctAnswer ? "Benar (True)" : "Salah (False)";
     }
     if (question.type === "code-editor") {
       return question.expectedStdout;
@@ -172,84 +163,40 @@ export function QuestionStage({
   };
 
   return (
-    <article className="animate-zine-enter w-full max-w-3xl mx-auto">
-      {/* Main Magazine Spread Card */}
-      <div className="zine-card rounded-3xl p-5 sm:p-8 relative overflow-hidden">
-        {/* Top Editorial Meta Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b-2 border-dashed border-[var(--zine-border)]/25">
-          <div className="flex flex-wrap items-center gap-2">
-            <span
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border-2 border-[var(--zine-border)] font-mono text-[11px] font-bold uppercase tracking-wider"
-              style={{
-                backgroundColor: "var(--zine-primary)",
-                color: "var(--zine-primary-fg)",
-              }}
-            >
-              {typeMeta.icon}
-              {typeMeta.label}
-            </span>
-            <span className="inline-flex items-center px-3 py-1 rounded-full border-2 border-[var(--zine-border)] bg-[var(--zine-secondary)] text-[#1a0d16] font-mono text-[11px] font-bold uppercase tracking-wider">
-              {TOPIC_LABELS[question.topic]}
-            </span>
-            {question.isGenerated && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-[var(--zine-border)]/40 bg-[var(--zine-tertiary)] text-[#1a0d16] font-mono text-[10px] font-bold uppercase">
-                <Sparkles className="w-3 h-3" /> Endless Gen
-              </span>
-            )}
-          </div>
+    <div className="animate-spread flex flex-col justify-between min-h-full">
+      <div className="space-y-6">
+        {/* Question Heading — carries its own weight, no eyebrow/kicker */}
+        <h1 className="font-display text-2xl sm:text-[28px] font-bold leading-[1.3] tracking-[-0.02em] text-[var(--zine-ink)] max-w-[60ch]">
+          {renderInlineCode(question.prompt)}
+        </h1>
 
-          <div className="flex items-center gap-2 font-mono text-xs text-[var(--zine-ink-muted)]">
-            {question.uasTag && (
-              <span className="hidden sm:inline opacity-75">{question.uasTag}</span>
-            )}
-            <span className="px-2.5 py-0.5 rounded-lg bg-[var(--zine-surface-alt)] border border-[var(--zine-border)]/30 font-bold text-[var(--zine-ink)]">
-              #{String(questionNumber).padStart(2, "0")}
-            </span>
-          </div>
-        </div>
+        {/* Flowchart Diagram */}
+        {question.flowchartId && <FlowchartViewer id={question.flowchartId} />}
 
-        {/* Question Prompt */}
-        <h2 className="font-display text-xl sm:text-2xl font-bold leading-snug text-[var(--zine-ink)] mb-5">
-          {question.prompt}
-        </h2>
-
-        {/* Optional Flowchart Diagram */}
-        {question.flowchartId && (
-          <div className="mb-5">
-            <FlowchartViewer id={question.flowchartId} />
-          </div>
-        )}
-
-        {/* Optional Static Code Block */}
+        {/* Static Code Block */}
         {question.code && question.type !== "code-editor" && (
-          <div className="mb-5">
-            <CodeBlock
-              code={question.code}
-              language={question.codeLanguage || "python"}
-            />
-          </div>
+          <CodeBlock
+            code={question.code}
+            language={question.codeLanguage || "python"}
+          />
         )}
 
-        {/* ===================================================== */}
-        {/* INTERACTIVE ANSWER SURFACES BY QUESTION TYPE          */}
-        {/* ===================================================== */}
-
-        {/* 1. MCQ SINGLE SELECT */}
+        {/* 1. MCQ — Clean Editorial Hairline Rows */}
         {question.type === "mcq" && (
-          <div className="grid grid-cols-1 gap-3">
+          <div className="rule-t">
             {question.options.map((opt, idx) => {
               const isSelected = selectedMcq === opt.id;
               const isRightOpt = opt.id === question.correctOptionId;
-              let cardStyle =
-                "bg-[var(--zine-surface)] hover:bg-[var(--zine-surface-alt)] text-[var(--zine-ink)]";
 
+              let rowClasses =
+                "hover:bg-[var(--zine-surface-tint)]/65 text-[var(--zine-ink)]";
               if (submitted) {
                 if (isRightOpt) {
-                  cardStyle = "bg-[#7BF1A8] text-[#0E241C]";
+                  rowClasses = "bg-[var(--zine-ok-tint)] text-[var(--zine-ink)]";
                 } else if (isSelected && !isRightOpt) {
-                  cardStyle = "bg-[#FF4DA6]/25 text-[var(--zine-ink)]";
+                  rowClasses = "bg-[var(--zine-err-tint)] text-[var(--zine-ink)]";
                 } else {
-                  cardStyle = "bg-[var(--zine-surface)] opacity-60 text-[var(--zine-ink)]";
+                  rowClasses = "opacity-45";
                 }
               }
 
@@ -259,21 +206,29 @@ export function QuestionStage({
                   type="button"
                   disabled={submitted}
                   onClick={() => handleMcqClick(opt.id)}
-                  className={`zine-btn w-full text-left px-4 py-3.5 rounded-2xl flex items-start gap-3.5 cursor-pointer disabled:cursor-default ${cardStyle}`}
+                  className={`w-full text-left py-4 px-3 sm:px-4 rule-b flex items-baseline gap-4 transition-colors cursor-pointer disabled:cursor-default ${rowClasses}`}
                 >
-                  <span className="shrink-0 w-7 h-7 rounded-lg border-2 border-[var(--zine-border)] bg-[var(--zine-surface)] text-[var(--zine-ink)] font-mono text-xs font-bold flex items-center justify-center uppercase">
-                    {opt.id}
+                  <span
+                    className={`font-serif italic font-bold text-lg w-6 shrink-0 uppercase ${
+                      submitted && isRightOpt
+                        ? "text-[var(--zine-ok)]"
+                        : submitted && isSelected && !isRightOpt
+                        ? "text-[var(--zine-err)]"
+                        : "text-[var(--zine-accent)]"
+                    }`}
+                  >
+                    {opt.id}.
                   </span>
                   <span
-                    className={`flex-1 text-sm sm:text-[15px] leading-relaxed pt-0.5 ${
-                      opt.isCode ? "font-mono font-semibold" : "font-medium"
+                    className={`flex-1 text-[15px] leading-relaxed ${
+                      opt.isCode ? "font-mono text-sm font-medium" : "font-medium"
                     }`}
                   >
                     {opt.label}
                   </span>
                   {!submitted && (
-                    <span className="hidden sm:inline text-[10px] font-mono opacity-40 pt-1">
-                      [{idx + 1}]
+                    <span className="hidden sm:inline font-mono text-[11px] text-[var(--zine-ink-muted)] opacity-50 tabular-nums">
+                      {idx + 1}
                     </span>
                   )}
                 </button>
@@ -282,28 +237,23 @@ export function QuestionStage({
           </div>
         )}
 
-        {/* 2. MULTI-SELECT CHECKBOX */}
+        {/* 2. MULTI-SELECT */}
         {question.type === "multi-select" && (
-          <div className="space-y-3">
-            <p className="text-xs font-mono uppercase tracking-wider text-[var(--zine-ink-muted)]">
-              Pilih lebih dari satu opsi jika perlu, lalu klik Cek Jawaban:
+          <div className="space-y-4">
+            <p className="text-xs text-[var(--zine-ink-muted)]">
+              Pilih semua jawaban yang menurutmu bener, terus cek.
             </p>
-            <div className="grid grid-cols-1 gap-2.5">
+            <div className="rule-t">
               {question.options.map((opt) => {
                 const checked = selectedMulti.includes(opt.id);
                 const isRightOpt = question.correctOptionIds.includes(opt.id);
-                let style = checked
-                  ? "bg-[var(--zine-secondary)] text-[#1a0d16]"
-                  : "bg-[var(--zine-surface)] hover:bg-[var(--zine-surface-alt)] text-[var(--zine-ink)]";
-
+                let rowStyle = checked
+                  ? "bg-[var(--zine-surface-tint)]"
+                  : "hover:bg-[var(--zine-surface-tint)]/55";
                 if (submitted) {
-                  if (isRightOpt) {
-                    style = "bg-[#7BF1A8] text-[#0E241C]";
-                  } else if (checked && !isRightOpt) {
-                    style = "bg-[#FF4DA6]/25 text-[var(--zine-ink)]";
-                  } else {
-                    style = "bg-[var(--zine-surface)] opacity-60 text-[var(--zine-ink)]";
-                  }
+                  if (isRightOpt) rowStyle = "bg-[var(--zine-ok-tint)]";
+                  else if (checked) rowStyle = "bg-[var(--zine-err-tint)]";
+                  else rowStyle = "opacity-45";
                 }
 
                 return (
@@ -318,18 +268,20 @@ export function QuestionStage({
                           : [...prev, opt.id]
                       )
                     }
-                    className={`zine-btn w-full text-left px-4 py-3 rounded-2xl flex items-start gap-3 cursor-pointer disabled:cursor-default ${style}`}
+                    className={`w-full text-left py-3.5 px-3 sm:px-4 rule-b flex items-start gap-3.5 transition-colors cursor-pointer disabled:cursor-default ${rowStyle}`}
                   >
                     <span
-                      className={`shrink-0 w-6 h-6 mt-0.5 rounded-md border-2 border-[var(--zine-border)] flex items-center justify-center ${
-                        checked ? "bg-[var(--zine-primary)] text-white" : "bg-[var(--zine-surface)]"
+                      className={`mt-0.5 w-5 h-5 rounded border flex items-center justify-center shrink-0 transition ${
+                        checked
+                          ? "bg-[var(--zine-accent)] border-[var(--zine-accent)] text-[var(--zine-accent-fg)]"
+                          : "border-[var(--zine-ink-muted)]/50 bg-transparent"
                       }`}
                     >
-                      {checked && <Check className="w-4 h-4 stroke-[3]" />}
+                      {checked && <Check className="w-3.5 h-3.5 stroke-[3]" />}
                     </span>
                     <span
-                      className={`text-sm leading-relaxed ${
-                        opt.isCode ? "font-mono font-semibold" : "font-medium"
+                      className={`text-[15px] leading-relaxed ${
+                        opt.isCode ? "font-mono text-sm" : "font-medium"
                       }`}
                     >
                       {opt.label}
@@ -339,15 +291,15 @@ export function QuestionStage({
               })}
             </div>
             {!submitted && (
-              <div className="pt-2 flex justify-end">
+              <div className="flex justify-end">
                 <button
                   type="button"
                   disabled={selectedMulti.length === 0}
                   onClick={handleMultiSubmit}
-                  className="zine-btn px-5 py-2.5 rounded-xl font-bold text-sm cursor-pointer disabled:opacity-45"
+                  className="px-5 py-2.5 rounded-full text-sm font-semibold transition hover:opacity-92 cursor-pointer disabled:opacity-40"
                   style={{
-                    backgroundColor: "var(--zine-primary)",
-                    color: "var(--zine-primary-fg)",
+                    backgroundColor: "var(--zine-accent)",
+                    color: "var(--zine-accent-fg)",
                   }}
                 >
                   Cek Pilihan ({selectedMulti.length})
@@ -357,7 +309,7 @@ export function QuestionStage({
           </div>
         )}
 
-        {/* 3. PREDICT OUTPUT (TERMINAL INPUT) */}
+        {/* 3. PREDICT OUTPUT */}
         {question.type === "predict-output" && (
           <form onSubmit={handlePredictSubmit} className="space-y-3">
             {question.hint && (
@@ -365,20 +317,26 @@ export function QuestionStage({
                 <button
                   type="button"
                   onClick={() => setShowHint((v) => !v)}
-                  className="text-xs font-mono underline decoration-dotted text-[var(--zine-ink-muted)] hover:text-[var(--zine-primary)] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs text-[var(--zine-ink-muted)] hover:text-[var(--zine-accent)] transition cursor-pointer"
                 >
-                  {showHint ? "Sembunyikan Hint" : "Butuh Hint?"}
+                  <Lightbulb className="w-3.5 h-3.5" />
+                  {showHint ? "Tutup hint" : "Kasih hint"}
                 </button>
               </div>
             )}
+
             {showHint && question.hint && (
-              <div className="rounded-xl border border-[var(--zine-border)]/40 bg-[var(--zine-tertiary)]/50 text-[var(--zine-ink)] px-3.5 py-2 text-xs">
-                💡 {question.hint}
+              <div className="rounded-lg bg-[var(--zine-surface-tint)] px-4 py-2.5 text-xs text-[var(--zine-ink)] flex items-center gap-2">
+                <Lightbulb className="w-3.5 h-3.5 text-[var(--zine-accent)] shrink-0" />
+                <span>{question.hint}</span>
               </div>
             )}
+
             <div className="flex flex-col sm:flex-row gap-3">
-              <div className="flex-1 flex items-center gap-2.5 rounded-2xl border-2 border-[var(--zine-border)] bg-[var(--zine-code-bg)] text-[var(--zine-code-fg)] px-4 py-3 font-mono text-sm">
-                <span className="text-[#FF4DA6] font-bold select-none">&gt;&gt;&gt;</span>
+              <div className="flex-1 flex items-center gap-2.5 rounded-xl px-4 py-3.5 font-mono text-sm bg-[var(--zine-code-bg)] text-[var(--zine-code-fg)]">
+                <span className="text-[#FF74B7] font-semibold select-none">
+                  &gt;&gt;&gt;
+                </span>
                 <input
                   type="text"
                   value={textInput}
@@ -393,11 +351,18 @@ export function QuestionStage({
                 <button
                   type="submit"
                   disabled={!textInput.trim()}
-                  className="zine-btn px-6 py-3 rounded-2xl font-bold text-sm cursor-pointer disabled:opacity-45 shrink-0"
-                  style={{
-                    backgroundColor: "var(--zine-primary)",
-                    color: "var(--zine-primary-fg)",
-                  }}
+                  className="px-6 py-3.5 rounded-xl font-semibold text-sm transition cursor-pointer shrink-0 disabled:cursor-not-allowed"
+                  style={
+                    textInput.trim()
+                      ? {
+                          backgroundColor: "var(--zine-accent)",
+                          color: "var(--zine-accent-fg)",
+                        }
+                      : {
+                          backgroundColor: "var(--zine-surface-tint)",
+                          color: "var(--zine-ink-muted)",
+                        }
+                  }
                 >
                   Cek Output
                 </button>
@@ -419,28 +384,29 @@ export function QuestionStage({
           />
         )}
 
-        {/* 5. SPOT THE BUG (CLICKABLE CODE LINES) */}
+        {/* 5. SPOT THE BUG */}
         {question.type === "spot-bug" && (
           <div
-            className="rounded-2xl border-2 border-[var(--zine-border)] overflow-hidden font-mono text-sm"
+            className="rounded-xl overflow-hidden font-mono text-[13.5px]"
             style={{
               backgroundColor: "var(--zine-code-bg)",
               color: "var(--zine-code-fg)",
             }}
           >
-            <div className="px-4 py-2 border-b border-white/10 text-[11px] uppercase tracking-wider text-white/60 flex items-center justify-between">
-              <span>Klik baris kode yang mengandung bug / error</span>
-              <span>PYTHON 3</span>
+            <div className="px-4 py-2.5 border-b border-white/10 text-[11px] uppercase tracking-wider text-white/55 flex items-center justify-between">
+              <span>Klik baris yang menyebabkan error</span>
+              <span>Python 3</span>
             </div>
             <div className="py-2">
               {question.codeLines.map((line, idx) => {
                 const isBug = idx === question.bugLineIndex;
                 const isPicked = idx === selectedBugLine;
-                let rowBg = "hover:bg-[#FF4DA6]/20 cursor-pointer";
+                let rowBg = "hover:bg-white/10 cursor-pointer";
                 if (submitted) {
-                  if (isBug) rowBg = "bg-[#7BF1A8]/25 text-[#7BF1A8] font-bold";
-                  else if (isPicked) rowBg = "bg-[#FF4DA6]/30 text-[#FFB6D3]";
-                  else rowBg = "opacity-55 cursor-default";
+                  if (isBug) rowBg = "bg-[#107C51]/40 text-[#7BF1A8] font-semibold";
+                  else if (isPicked)
+                    rowBg = "bg-[#D92662]/35 text-[#FFB6D3]";
+                  else rowBg = "opacity-45 cursor-default";
                 }
                 return (
                   <button
@@ -450,13 +416,13 @@ export function QuestionStage({
                     onClick={() => handleSpotBugClick(idx)}
                     className={`w-full text-left px-4 py-2 flex items-center gap-4 transition ${rowBg}`}
                   >
-                    <span className="w-5 text-right text-xs text-white/35 select-none">
+                    <span className="w-5 text-right text-xs text-white/30 select-none tabular-nums">
                       {idx + 1}
                     </span>
                     <span className="whitespace-pre flex-1">{line}</span>
                     {submitted && isBug && (
-                      <span className="text-[10px] uppercase px-2 py-0.5 rounded bg-[#7BF1A8] text-[#0E241C] font-bold">
-                        BUG DI SINI
+                      <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-[#7BF1A8] text-[#0E241C] font-bold">
+                        Bug
                       </span>
                     )}
                   </button>
@@ -468,32 +434,31 @@ export function QuestionStage({
 
         {/* 6. TRUE / FALSE */}
         {question.type === "true-false" && (
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 rule-t rule-b divide-x divide-[var(--zine-hairline)]">
             {[
-              { val: true, title: "BENAR", sub: "True" },
-              { val: false, title: "SALAH", sub: "False" },
+              { val: true, label: "Benar", sub: "True" },
+              { val: false, label: "Salah", sub: "False" },
             ].map((item) => {
               const isPicked = selectedTF === item.val;
               const isRight = item.val === question.correctAnswer;
-              let style =
-                "bg-[var(--zine-surface)] hover:bg-[var(--zine-surface-alt)] text-[var(--zine-ink)]";
+              let style = "hover:bg-[var(--zine-surface-tint)]/65";
               if (submitted) {
-                if (isRight) style = "bg-[#7BF1A8] text-[#0E241C]";
-                else if (isPicked) style = "bg-[#FF4DA6]/25 text-[var(--zine-ink)]";
-                else style = "bg-[var(--zine-surface)] opacity-55";
+                if (isRight) style = "bg-[var(--zine-ok-tint)]";
+                else if (isPicked) style = "bg-[var(--zine-err-tint)]";
+                else style = "opacity-40";
               }
               return (
                 <button
-                  key={item.title}
+                  key={item.label}
                   type="button"
                   disabled={submitted}
                   onClick={() => handleTFClick(item.val)}
-                  className={`zine-btn py-5 px-4 rounded-2xl text-center cursor-pointer disabled:cursor-default ${style}`}
+                  className={`py-6 px-4 text-center transition-colors cursor-pointer disabled:cursor-default ${style}`}
                 >
-                  <div className="font-display text-2xl font-black tracking-tight">
-                    {item.title}
+                  <div className="font-serif italic text-2xl sm:text-3xl font-bold text-[var(--zine-ink)]">
+                    {item.label}
                   </div>
-                  <div className="font-mono text-xs opacity-65 mt-0.5">
+                  <div className="text-xs text-[var(--zine-ink-muted)] mt-1">
                     {item.sub}
                   </div>
                 </button>
@@ -502,7 +467,7 @@ export function QuestionStage({
           </div>
         )}
 
-        {/* EXPLANATION DRAWER */}
+        {/* Instant Explanation & Trace Table */}
         {submitted && (
           <ExplanationCard
             isCorrect={isCorrect}
@@ -513,39 +478,40 @@ export function QuestionStage({
         )}
       </div>
 
-      {/* Bottom Endless Navigation Bar */}
-      <div className="mt-5 flex items-center justify-between gap-3 px-1">
+      {/* Bottom Editorial Folio Navigation */}
+      <footer className="mt-10 pt-5 rule-t flex items-center justify-between gap-4">
         <button
           type="button"
           disabled={!canGoPrev}
           onClick={onPrev}
-          className="zine-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[var(--zine-surface)] text-[var(--zine-ink)] font-semibold text-sm cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--zine-ink-muted)] hover:text-[var(--zine-ink)] transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
         >
-          <ArrowLeft className="w-4 h-4" /> Sebelumnya
+          <ArrowLeft className="w-4 h-4" />
+          <span>Balik</span>
         </button>
 
-        <div className="hidden sm:flex items-center gap-1.5 font-mono text-xs text-[var(--zine-ink-muted)]">
-          <InfinityIcon className="w-4 h-4 text-[var(--zine-primary)]" />
-          <span>Mode Endless • Tekan</span>
-          <kbd className="px-1.5 py-0.5 rounded border border-[var(--zine-border)]/40 bg-[var(--zine-surface)] text-[10px]">
+        <div className="hidden sm:flex items-center gap-1.5 text-xs text-[var(--zine-ink-muted)]">
+          <InfinityIcon className="w-3.5 h-3.5 text-[var(--zine-accent)]" />
+          <span>tekan</span>
+          <kbd className="font-mono text-[11px] px-1.5 py-0.5 rounded rule-all">
             →
           </kbd>
-          <span>untuk lanjut</span>
+          <span>buat lanjut</span>
         </div>
 
         <button
           type="button"
           onClick={onNext}
-          className="zine-btn inline-flex items-center gap-2 px-6 py-2.5 rounded-2xl font-bold text-sm cursor-pointer"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition hover:opacity-92 cursor-pointer"
           style={{
-            backgroundColor: "var(--zine-primary)",
-            color: "var(--zine-primary-fg)",
+            backgroundColor: "var(--zine-accent)",
+            color: "var(--zine-accent-fg)",
           }}
         >
-          {submitted ? "Next Soal" : "Skip / Next"}
+          <span>{submitted ? "Lanjut" : "Lewati"}</span>
           <ArrowRight className="w-4 h-4" />
         </button>
-      </div>
-    </article>
+      </footer>
+    </div>
   );
 }

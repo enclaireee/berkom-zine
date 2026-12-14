@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { AlertTriangle, ArrowRight, BookOpen, Sparkles } from "lucide-react";
+import { AlertTriangle, ArrowRight } from "lucide-react";
 import { LEARNING_MODULES } from "@/data/modules";
 import { TopicId } from "@/types/quiz";
 import { CodeBlock } from "@/components/CodeBlock";
@@ -16,22 +16,19 @@ export function ModulesView({ onDrillTopic }: ModulesViewProps) {
     LEARNING_MODULES.find((m) => m.id === activeId) || LEARNING_MODULES[0];
 
   return (
-    <div className="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-start animate-zine-enter">
-      {/* Left Magazine Table of Contents */}
-      <aside className="lg:col-span-4 zine-card rounded-3xl p-4 sm:p-5 space-y-3 lg:sticky lg:top-24">
-        <div className="flex items-center justify-between pb-3 border-b-2 border-[var(--zine-border)]/20">
-          <div className="flex items-center gap-2">
-            <BookOpen className="w-4 h-4 text-[var(--zine-primary)]" />
-            <span className="font-mono text-xs font-bold uppercase tracking-widest">
-              Daftar Edisi Materi
-            </span>
-          </div>
-          <span className="font-mono text-[10px] px-2 py-0.5 rounded-full bg-[var(--zine-tertiary)] text-[#1a0d16] font-bold">
-            8 BAB UAS
+    <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[calc(100vh-56px)] animate-spread">
+      {/* Left Ruled Editorial Index */}
+      <aside className="lg:col-span-4 xl:col-span-3 lg:border-r border-[var(--zine-hairline)] p-6 sm:p-8 lg:sticky lg:top-14 lg:h-[calc(100vh-56px)] overflow-y-auto">
+        <div className="flex items-baseline justify-between pb-4 rule-b mb-2">
+          <h2 className="font-serif italic text-2xl font-bold text-[var(--zine-ink)]">
+            Daftar Materi
+          </h2>
+          <span className="font-mono text-xs text-[var(--zine-ink-muted)] tabular-nums">
+            8 Bab
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
+        <nav className="divide-y divide-[var(--zine-hairline)]">
           {LEARNING_MODULES.map((mod) => {
             const isActive = mod.id === activeModule.id;
             return (
@@ -39,153 +36,137 @@ export function ModulesView({ onDrillTopic }: ModulesViewProps) {
                 key={mod.id}
                 type="button"
                 onClick={() => setActiveId(mod.id)}
-                className={`w-full text-left px-3.5 py-3 rounded-2xl border-2 transition cursor-pointer flex items-center gap-3 ${
+                className={`w-full text-left py-3.5 px-2 flex items-baseline gap-3.5 transition-colors cursor-pointer ${
                   isActive
-                    ? "border-[var(--zine-border)] bg-[var(--zine-primary)] text-[var(--zine-primary-fg)] shadow-[3px_3px_0px_var(--zine-border)]"
-                    : "border-transparent hover:border-[var(--zine-border)]/40 bg-[var(--zine-surface-alt)]/55 text-[var(--zine-ink)]"
+                    ? "text-[var(--zine-accent)]"
+                    : "text-[var(--zine-ink)] hover:text-[var(--zine-accent)]"
                 }`}
               >
-                <span
-                  className={`font-display italic font-black text-lg w-7 shrink-0 ${
-                    isActive ? "opacity-100" : "text-[var(--zine-primary)]"
-                  }`}
-                >
+                <span className="font-serif italic text-lg font-bold w-6 shrink-0 tabular-nums opacity-75">
                   {mod.issueNumber}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="font-bold text-sm truncate">{mod.title}</div>
                   <div
-                    className={`font-mono text-[10px] uppercase tracking-wider ${
-                      isActive ? "opacity-85" : "text-[var(--zine-ink-muted)]"
+                    className={`text-sm leading-snug ${
+                      isActive ? "font-bold" : "font-medium"
                     }`}
                   >
+                    {mod.title}
+                  </div>
+                  <div className="text-[11px] text-[var(--zine-ink-muted)] mt-0.5">
                     {mod.examWeight}
                   </div>
                 </div>
               </button>
             );
           })}
-        </div>
+        </nav>
       </aside>
 
-      {/* Right Editorial Article Spread */}
-      <section
+      {/* Right Editorial Feature Spread */}
+      <article
         key={activeModule.id}
-        className="lg:col-span-8 zine-card rounded-3xl p-6 sm:p-8 space-y-6 animate-zine-enter"
+        className="lg:col-span-8 xl:col-span-9 px-6 sm:px-10 lg:px-14 py-8 sm:py-12 max-w-4xl animate-spread space-y-10"
       >
-        {/* Editorial Hero Header */}
-        <div className="border-b-2 border-[var(--zine-border)] pb-6 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="px-3 py-1 rounded-full border-2 border-[var(--zine-border)] bg-[var(--zine-secondary)] text-[#1a0d16] font-mono text-[11px] font-bold uppercase tracking-wider">
-                ISSUE {activeModule.issueNumber} // {activeModule.accentTag}
-              </span>
-              <span className="px-3 py-1 rounded-full border-2 border-[var(--zine-border)] bg-[var(--zine-tertiary)] text-[#1a0d16] font-mono text-[11px] font-bold">
-                Bobot {activeModule.examWeight}
-              </span>
-            </div>
-
+        <header className="pb-8 rule-b space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="font-serif italic text-sm text-[var(--zine-accent)] font-semibold">
+              Bab {activeModule.issueNumber} · Bobot {activeModule.examWeight}
+            </span>
             <button
               type="button"
               onClick={() => onDrillTopic(activeModule.id)}
-              className="zine-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-xl font-bold text-xs cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition hover:opacity-92 cursor-pointer"
               style={{
-                backgroundColor: "var(--zine-primary)",
-                color: "var(--zine-primary-fg)",
+                backgroundColor: "var(--zine-accent)",
+                color: "var(--zine-accent-fg)",
               }}
             >
-              Drill Bab Ini <ArrowRight className="w-3.5 h-3.5" />
+              Latihan bab ini <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          <h1 className="font-display text-3xl sm:text-4xl font-black leading-tight text-[var(--zine-ink)]">
+          <h1 className="font-display text-3xl sm:text-4xl font-extrabold leading-tight tracking-[-0.025em] text-[var(--zine-ink)]">
             {activeModule.title}
           </h1>
-          <p className="text-sm sm:text-base text-[var(--zine-ink-muted)] leading-relaxed">
+          <p className="text-base text-[var(--zine-ink-muted)] leading-relaxed max-w-[65ch]">
             {activeModule.summary}
           </p>
-        </div>
+        </header>
 
-        {/* Article Sections */}
-        <div className="space-y-7">
+        <div className="space-y-10">
           {activeModule.sections.map((sec, idx) => (
-            <div key={idx} className="space-y-3">
-              <h2 className="font-display text-xl font-bold text-[var(--zine-ink)] flex items-baseline gap-2.5">
-                <span className="font-mono text-xs px-2 py-0.5 rounded bg-[var(--zine-surface-alt)] border border-[var(--zine-border)]/30 text-[var(--zine-primary)]">
-                  0{idx + 1}
-                </span>
+            <section key={idx} className="space-y-4">
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-[var(--zine-ink)] tracking-[-0.015em]">
                 {sec.heading}
               </h2>
-              <p className="text-sm leading-relaxed text-[var(--zine-ink)]/90">
+              <p className="text-[15px] leading-relaxed text-[var(--zine-ink)]/90 max-w-[68ch]">
                 {sec.body}
               </p>
 
-              {sec.code && <CodeBlock code={sec.code} label="CONTOH UAS" />}
+              {sec.code && <CodeBlock code={sec.code} label="Contoh UAS" />}
 
               {sec.output && (
-                <div className="rounded-xl border-2 border-[var(--zine-border)] bg-[var(--zine-surface-alt)] px-4 py-2.5 font-mono text-xs">
-                  <span className="uppercase tracking-wider text-[10px] font-bold text-[var(--zine-primary)] block mb-1">
-                    Output Terminal:
-                  </span>
-                  <pre className="whitespace-pre-wrap text-[var(--zine-ink)] font-semibold">
+                <div className="rounded-lg bg-[var(--zine-surface-tint)]/75 px-4 py-3 font-mono text-xs">
+                  <div className="text-[10px] uppercase tracking-widest text-[var(--zine-ink-muted)] mb-1">
+                    Output Terminal
+                  </div>
+                  <pre className="whitespace-pre-wrap text-[var(--zine-ink)] font-medium">
                     {sec.output}
                   </pre>
                 </div>
               )}
 
               {sec.trap && (
-                <div className="rounded-xl border-2 border-[var(--zine-border)] bg-[var(--zine-tertiary)] text-[#1a0d16] px-4 py-3 text-xs leading-relaxed flex items-start gap-2.5">
-                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                <div className="rounded-lg bg-[var(--zine-surface-tint)] px-4 py-3 text-xs leading-relaxed text-[var(--zine-ink)] flex items-start gap-2.5">
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[var(--zine-accent)]" />
                   <div>
-                    <span className="font-bold uppercase tracking-wider mr-1.5">
-                      Jebakan UAS:
-                    </span>
+                    <span className="font-bold mr-1.5">Hati-hati:</span>
                     {sec.trap}
                   </div>
                 </div>
               )}
-            </div>
+            </section>
           ))}
         </div>
 
-        {/* Cheat Sheet Box */}
-        <div className="rounded-2xl border-2 border-[var(--zine-border)] bg-[var(--zine-surface-alt)] p-5 space-y-3">
-          <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-[var(--zine-primary)]">
-            <Sparkles className="w-4 h-4" /> Cheat-Sheet Cepat Bab Ini
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {/* Ruled Cheat-Sheet Table */}
+        <section className="pt-8 rule-t space-y-4">
+          <h2 className="font-serif italic text-2xl font-bold text-[var(--zine-ink)]">
+            Poin penting
+          </h2>
+          <dl className="divide-y divide-[var(--zine-hairline)] rule-t rule-b">
             {activeModule.cheatSheet.map((item, i) => (
               <div
                 key={i}
-                className="rounded-xl border-2 border-[var(--zine-border)] bg-[var(--zine-surface)] p-3"
+                className="py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4"
               >
-                <div className="font-mono text-xs font-bold text-[var(--zine-primary)] mb-1">
+                <dt className="sm:col-span-4 font-mono text-xs font-semibold text-[var(--zine-accent)]">
                   {item.term}
-                </div>
-                <div className="text-xs text-[var(--zine-ink)] leading-relaxed">
+                </dt>
+                <dd className="sm:col-span-8 text-sm text-[var(--zine-ink)] leading-relaxed">
                   {item.detail}
-                </div>
+                </dd>
               </div>
             ))}
-          </div>
-        </div>
+          </dl>
+        </section>
 
-        {/* Bottom CTA */}
         <div className="pt-2 flex justify-end">
           <button
             type="button"
             onClick={() => onDrillTopic(activeModule.id)}
-            className="zine-btn inline-flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-sm cursor-pointer"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-sm transition hover:opacity-92 cursor-pointer"
             style={{
-              backgroundColor: "var(--zine-primary)",
-              color: "var(--zine-primary-fg)",
+              backgroundColor: "var(--zine-accent)",
+              color: "var(--zine-accent-fg)",
             }}
           >
-            Mulai Drilling Soal {activeModule.title}
+            Latihan soal {activeModule.title}
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
-      </section>
+      </article>
     </div>
   );
 }
