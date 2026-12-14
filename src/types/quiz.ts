@@ -112,10 +112,16 @@ export type QuizQuestion =
 
 export interface ModuleSection {
   heading: string;
-  body: string;
+  body?: string;
+  paragraphs?: string[];
+  analogy?: { title: string; text: string };
   code?: string;
+  codeCaption?: string;
   output?: string;
+  traceTable?: TraceTable;
+  wrongVsRight?: { wrong: string; right: string; why: string };
   trap?: string;
+  quickCheck?: { question: string; answer: string };
 }
 
 export interface LearningModule {
@@ -125,7 +131,9 @@ export interface LearningModule {
   subtitle: string;
   examWeight: string;
   accentTag: string;
+  readingMinutes?: number;
   summary: string;
+  introParagraphs?: string[];
   sections: ModuleSection[];
   cheatSheet: { term: string; detail: string }[];
 }
